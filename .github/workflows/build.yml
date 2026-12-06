@@ -1,4 +1,15 @@
-      - name: Force newer compileSdk for plugins
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create . --project-name tuition_mate
+            - name: Force newer compileSdk for plugins
         run: |
           if [ -f android/build.gradle.kts ]; then
             cat >> android/build.gradle.kts <<'EOF'
