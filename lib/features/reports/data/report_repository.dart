@@ -472,8 +472,7 @@ class ReportRepository {
     final invoices = await (_db.select(_db.invoices)
           ..where((i) =>
               i.studentId.equals(studentId) &
-              i.periodMonth.compareTo(startPeriod) >= 0 &
-              i.periodMonth.compareTo(endPeriod) <= 0 &
+              i.periodMonth.isBetweenValues(startPeriod, endPeriod) &
               i.status.notEquals('voided'))
           ..orderBy([(i) => OrderingTerm.asc(i.periodMonth)]))
         .get();

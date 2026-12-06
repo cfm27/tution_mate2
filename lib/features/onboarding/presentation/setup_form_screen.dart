@@ -152,7 +152,7 @@ class _SetupFormScreenState extends ConsumerState<SetupFormScreen> {
                     ),
                     items: const [
                       DropdownMenuItem(value: 'BDT', child: Text('BDT (৳)')),
-                      DropdownMenuItem(value: 'USD', child: Text('USD ($)')),
+                      DropdownMenuItem(value: 'USD', child: Text('USD (\$)')),
                       DropdownMenuItem(value: 'INR', child: Text('INR (₹)')),
                       DropdownMenuItem(value: 'PKR', child: Text('PKR (₨)')),
                     ],
