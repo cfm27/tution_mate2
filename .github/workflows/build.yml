@@ -1,22 +1,28 @@
-name: Build APK
-on: workflow_dispatch
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-      - run: flutter create . --project-name tuition_mate
-      - name: Enable desugaring
+      - name: Force newer compileSdk for plugins
         run: |
-          sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' android/app/build.gradle.kts
-          printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
-      - run: flutter pub get
-      - run: dart run build_runner build --delete-conflicting-outputs
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tuition-mate-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          if [ -f android/build.gradle.kts ]; then
+            cat >> android/build.gradle.kts <<'EOF'
+
+          subprojects {
+              val fixSdk = {
+                  val a = extensions.findByName("android")
+                  if (a is com.android.build.gradle.BaseExtension) {
+                      a.compileSdkVersion(36)
+                  }
+              }
+              if (state.executed) fixSdk() else afterEvaluate { fixSdk() }
+          }
+          EOF
+          else
+            cat >> android/build.gradle <<'EOF'
+
+          subprojects { p ->
+              def fixSdk = {
+                  if (p.hasProperty('android')) {
+                      p.android.compileSdkVersion 36
+                  }
+              }
+              if (p.state.executed) fixSdk() else p.afterEvaluate { fixSdk() }
+          }
+          EOF
+          fi
