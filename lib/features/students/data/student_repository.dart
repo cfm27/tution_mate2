@@ -13,25 +13,23 @@ class StudentRepository {
 
   /// Stream of all non-deleted students.
   Stream<List<Student>> watchStudents({String? batchId, String? status}) {
-    var query = _db.select(_db.students)
+    final query = _db.select(_db.students)
       ..where((s) => s.isDeleted.equals(false));
 
     if (status != null && status != 'all') {
-      query = query..where((s) => s.status.equals(status));
+      query.where((s) => s.status.equals(status));
     }
 
     if (batchId != null && batchId.isNotEmpty) {
-      query = query.join([
-        innerJoin(
-          _db.studentBatches,
-          _db.studentBatches.studentId.equalsExp(_db.students.id),
-        ),
-      ]..where(_db.studentBatches.batchId.equals(batchId)));
+      final studentIdsInBatch = _db.selectOnly(_db.studentBatches)
+        ..addColumns([_db.studentBatches.studentId])
+        ..where(_db.studentBatches.batchId.equals(batchId));
+      query.where((s) => s.id.isInQuery(studentIdsInBatch));
     }
 
-    query..orderBy([(s) => OrderingTerm.asc(s.name)]);
+    query.orderBy([(s) => OrderingTerm.asc(s.name)]);
 
-    return query.map((rows) => rows.map((row) => _fromRow(row.readTable(_db.students))).toList());
+    return query.watch().map((rows) => rows.map(_fromRow).toList());
   }
 
   /// Get a single student by id.
@@ -94,50 +92,24 @@ class StudentRepository {
 
   /// Soft-delete a student.
   Future<void> deleteStudent(String id) async {
-    await _db.update(_db.students).replace(
-          StudentsCompanion(
-            id: Value(id),
-            name: Value(''),
-            photoPath: const Value(null),
-            guardianName: const Value(null),
-            guardianPhone: const Value(null),
-            studentPhone: const Value(null),
-            address: const Value(null),
-            school: const Value(null),
-            classLevel: const Value(null),
-            joinedOn: const Value(null),
-            status: const Value('left'),
-            notes: const Value(null),
-            monthlyFeeOverride: const Value(null),
-            createdAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
-            isDeleted: Value(true),
-          ),
-        );
+    await (_db.update(_db.students)..where((s) => s.id.equals(id))).write(
+      StudentsCompanion(
+        status: const Value('left'),
+        isDeleted: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   /// Restore a soft-deleted student.
   Future<void> restoreStudent(String id) async {
-    await _db.update(_db.students).replace(
-          StudentsCompanion(
-            id: Value(id),
-            name: Value(''),
-            photoPath: const Value(null),
-            guardianName: const Value(null),
-            guardianPhone: const Value(null),
-            studentPhone: const Value(null),
-            address: const Value(null),
-            school: const Value(null),
-            classLevel: const Value(null),
-            joinedOn: const Value(null),
-            status: const Value('active'),
-            notes: const Value(null),
-            monthlyFeeOverride: const Value(null),
-            createdAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
-            isDeleted: Value(false),
-          ),
-        );
+    await (_db.update(_db.students)..where((s) => s.id.equals(id))).write(
+      StudentsCompanion(
+        status: const Value('active'),
+        isDeleted: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   /// Check if a phone number already exists (for duplicate detection).
@@ -148,7 +120,7 @@ class StudentRepository {
           s.isDeleted.equals(false));
 
     if (excludeId != null) {
-      query = query..where((s) => s.id.notEquals(excludeId));
+      query = query..where((s) => s.id.isNotValue(excludeId));
     }
 
     final result = await query.get();
@@ -173,7 +145,7 @@ class StudentRepository {
         .go();
   }
 
-  Student _fromRow(Student row) => Student(
+  Student _fromRow(StudentRow row) => Student(
         id: row.id,
         name: row.name,
         photoPath: row.photoPath,

@@ -23,6 +23,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
   late String _language;
   late ReminderTone _tone;
   bool _isActive = true;
+  ReminderTemplate? _existing;
 
   // Sample data for preview
   final _sampleContext = ReminderContext(
@@ -52,6 +53,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     final template = await repo.getTemplate(widget.templateId!);
     if (template != null && mounted) {
       setState(() {
+        _existing = template;
         _nameCtrl.text = template.name;
         _bodyCtrl.text = template.body;
         _language = template.language;
@@ -82,8 +84,9 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
     final repo = ref.read(reminderRepositoryProvider);
     final now = DateTime.now();
 
-    if (widget.template != null) {
-      await repo.updateTemplate(widget.template!.copyWith(
+    final existing = _existing;
+    if (existing != null) {
+      await repo.updateTemplate(existing.copyWith(
         name: _nameCtrl.text.trim(),
         language: _language,
         tone: _tone,
@@ -124,7 +127,7 @@ class _TemplateEditorScreenState extends ConsumerState<TemplateEditorScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.template == null ? 'New Template' : 'Edit Template'),
+        title: Text(widget.templateId == null ? 'New Template' : 'Edit Template'),
       ),
       body: Column(
         children: [

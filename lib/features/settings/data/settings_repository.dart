@@ -6,9 +6,10 @@ import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:drift/drift.dart';
+import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../core/database/app_database.dart' hide TeacherProfile;
+import '../../../core/database/app_database.dart';
 import '../domain/settings_entities.dart';
 
 /// Repository for settings management.

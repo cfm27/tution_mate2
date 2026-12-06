@@ -342,7 +342,6 @@ class SectionHeader extends StatelessWidget {
 }
 
 /// Provider for watching a single batch.
-final _batchProvider = Provider.family<Batch?, String>((ref, id) {
-  // This is a simplified version; in production we'd use a FutureProvider
-  return null;
+final _batchProvider = FutureProvider.family<Batch?, String>((ref, id) {
+  return ref.watch(batchRepositoryProvider).getBatch(id);
 });

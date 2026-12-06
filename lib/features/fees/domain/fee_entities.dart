@@ -61,7 +61,7 @@ class FeePlan extends Equatable {
       case DiscountType.percent:
         return invoiceAmount * (discountValue / 100);
       case DiscountType.flat:
-        return discountValue.clamp(0, invoiceAmount);
+        return discountValue.clamp(0.0, invoiceAmount).toDouble();
       case DiscountType.none:
         return 0;
     }
@@ -276,7 +276,7 @@ class Payment extends Equatable {
 class LateFeeConfig extends Equatable {
   final bool enabled;
   final int graceDays; // days after due date before late fee applies
-  final lateFeeType; // 'flat' | 'perDay'
+  final String lateFeeType; // 'flat' | 'perDay'
   final double flatAmount;
   final double perDayAmount;
 
@@ -326,4 +326,27 @@ class AdvancePayment extends Equatable {
 
   @override
   List<Object?> get props => [id, studentId, amount, createdAt, updatedAt];
+}
+
+/// Summary of invoices for a selected period (month).
+class PeriodSummary {
+  final double expected;
+  final double collected;
+  final double pending;
+  final double collectionRate; // 0.0 - 1.0
+  final int dueCount;
+  final int partialCount;
+  final int paidCount;
+  final int totalCount;
+
+  const PeriodSummary({
+    required this.expected,
+    required this.collected,
+    required this.pending,
+    required this.collectionRate,
+    required this.dueCount,
+    required this.partialCount,
+    required this.paidCount,
+    required this.totalCount,
+  });
 }

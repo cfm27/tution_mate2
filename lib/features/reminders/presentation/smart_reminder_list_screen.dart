@@ -39,7 +39,8 @@ class _SmartReminderListScreenState
     final reminderRepo = ref.read(reminderRepositoryProvider);
 
     // Get all unpaid/partial invoices
-    final allInvoices = await feeRepo._db.select(feeRepo._db.invoices).get();
+    final db = feeRepo.database;
+    final allInvoices = await db.select(db.invoices).get();
     final candidates = <ReminderCandidate>[];
 
     for (final inv in allInvoices) {
@@ -52,9 +53,9 @@ class _SmartReminderListScreenState
       if (overdueDays <= 0) continue; // only overdue
 
       // Get student info
-      final student = await feeRepo._db.select(feeRepo._db.students)
-        ..where((s) => s.id.equals(inv.studentId));
-      final studentRow = await student.getSingleOrNull();
+      final studentRow = await (db.select(db.students)
+            ..where((s) => s.id.equals(inv.studentId)))
+          .getSingleOrNull();
       if (studentRow == null) continue;
 
       final guardianPhone = studentRow.guardianPhone ?? studentRow.studentPhone ?? '';
@@ -97,7 +98,7 @@ class _SmartReminderListScreenState
     final body = ReminderTemplateEngine.defaults[templateKey] ??
         ReminderTemplateEngine.defaults['en-neutral']!;
 
-    final context = ReminderContext(
+    final reminderContext = ReminderContext(
       studentName: candidate.studentName,
       guardianName: candidate.guardianName,
       periodMonth: FeeEngine.formatPeriod(candidate.periodMonth),
@@ -107,7 +108,7 @@ class _SmartReminderListScreenState
       instituteName: 'Tuition Mate', // TODO: load from profile
     );
 
-    final message = ReminderTemplateEngine.fill(body, context);
+    final message = ReminderTemplateEngine.fill(body, reminderContext);
 
     // Show confirmation dialog with preview
     final confirmed = await showDialog<bool>(

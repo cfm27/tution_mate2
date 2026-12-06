@@ -26,7 +26,7 @@ class MoreScreen extends StatelessWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.template, color: AppColors.primary),
+                  leading: const Icon(Icons.article, color: AppColors.primary),
                   title: const Text('Reminder Templates'),
                   subtitle: const Text('Edit WhatsApp/SMS message templates'),
                   trailing: const Icon(Icons.chevron_right),

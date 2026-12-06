@@ -38,7 +38,7 @@ class OnboardingRepository {
   }
 
   /// Get the current teacher profile.
-  Future<TeacherProfile?> getTeacherProfile() async {
+  Future<TeacherProfileRow?> getTeacherProfile() async {
     return (_db.select(_db.teacherProfiles)
           ..where((t) => t.isDeleted.equals(false)))
         .getSingleOrNull();

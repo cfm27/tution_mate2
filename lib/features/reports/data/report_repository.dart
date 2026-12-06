@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:drift/drift.dart';
 import 'package:intl/intl.dart';
 
@@ -17,14 +19,13 @@ class ReportRepository {
     final currentMonth = '${now.year}-${now.month.toString().padLeft(2, '0')}';
 
     // Expected = sum of non-voided invoices for current month
-    final expectedResult = await _db.select(_db.invoices)
-      ..where((i) =>
-          i.periodMonth.equals(currentMonth) &
-          i.status.notEquals('voided'))
-      ..addColumns([_db.invoices.total.sum()]);
-    final expected = expectedResult.isNotEmpty
-        ? (expectedResult.first.read(_db.invoices.total.sum()) ?? 0.0)
-        : 0.0;
+    final expectedSum = _db.invoices.total.sum();
+    final expectedQuery = _db.selectOnly(_db.invoices)
+      ..addColumns([expectedSum])
+      ..where(_db.invoices.periodMonth.equals(currentMonth) &
+          _db.invoices.status.isNotValue('voided'));
+    final expectedRow = await expectedQuery.getSingle();
+    final expected = expectedRow.read(expectedSum) ?? 0.0;
 
     // Collected = sum of payments for current month invoices
     final collectedResult = await _db.customSelect(
@@ -44,9 +45,9 @@ class ReportRepository {
     final overdueInvoices = await (_db.select(_db.invoices)
           ..where((i) =>
               i.periodMonth.equals(currentMonth) &
-              i.status.notEquals('paid') &
-              i.status.notEquals('voided') &
-              i.status.notEquals('waived') &
+              i.status.isNotValue('paid') &
+              i.status.isNotValue('voided') &
+              i.status.isNotValue('waived') &
               i.dueDate.isSmallerThanValue(now)))
         .get();
     final overdueCount = overdueInvoices.length;
@@ -473,7 +474,7 @@ class ReportRepository {
           ..where((i) =>
               i.studentId.equals(studentId) &
               i.periodMonth.isBetweenValues(startPeriod, endPeriod) &
-              i.status.notEquals('voided'))
+              i.status.isNotValue('voided'))
           ..orderBy([(i) => OrderingTerm.asc(i.periodMonth)]))
         .get();
 

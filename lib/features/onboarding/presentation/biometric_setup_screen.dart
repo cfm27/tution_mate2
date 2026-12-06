@@ -78,7 +78,7 @@ class _BiometricSetupScreenState extends ConsumerState<BiometricSetupScreen> {
 
                   // Icon
                   Icon(
-                    _available ? Icons.fingerprint : Icons.phonelock,
+                    _available ? Icons.fingerprint : Icons.phone_locked,
                     size: 64,
                     color: _available ? AppColors.primary : AppColors.mutedText,
                   ),

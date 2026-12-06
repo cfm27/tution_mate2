@@ -70,7 +70,7 @@ class _StudentProfileScreenState extends ConsumerState<StudentProfileScreen>
                   ),
                   bottom: const TabBar(
                     tabs: [
-                      Tab(icon: Icon(Icons.overview), text: 'Overview'),
+                      Tab(icon: Icon(Icons.dashboard), text: 'Overview'),
                       Tab(icon: Icon(Icons.receipt_long), text: 'Fees'),
                       Tab(icon: Icon(Icons.check_circle), text: 'Attendance'),
                       Tab(icon: Icon(Icons.note), text: 'Notes'),
@@ -307,8 +307,8 @@ class _ContactButton extends StatelessWidget {
 }
 
 /// Provider for a single student.
-final _studentProvider = Provider.family<Student?, String>((ref, id) {
-  return null;
+final _studentProvider = FutureProvider.family<Student?, String>((ref, id) {
+  return ref.watch(studentRepositoryProvider).getStudent(id);
 });
 
 // ============================================================================

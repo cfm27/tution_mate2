@@ -171,9 +171,9 @@ class _BatchListItem extends ConsumerWidget {
       },
       onDismissed: (_) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Batch archived'),
-            action: SnackBarAction(label: 'Undo'),
+          SnackBar(
+            content: const Text('Batch archived'),
+            action: SnackBarAction(label: 'Undo', onPressed: () {}),
           ),
         );
       },
@@ -194,8 +194,8 @@ class _BatchListItem extends ConsumerWidget {
         ),
         subtitle: Text(
           [
-            if (batch.subject != null) batch.subject,
-            if (batch.classLevel != null) batch.classLevel,
+            if (batch.subject != null) batch.subject!,
+            if (batch.classLevel != null) batch.classLevel!,
             if (batch.scheduleDays.isNotEmpty)
               batch.scheduleDays.join(', '),
             if (batch.defaultMonthlyFee > 0)

@@ -58,7 +58,7 @@ class InvoiceGenerationService {
 
   /// Generate missing invoices for a single plan from start to current period.
   Future<void> _generateMissingForPlan(
-      FeePlanData plan, String currentPeriod) async {
+      FeePlanRow plan, String currentPeriod) async {
     final start = plan.startDate;
     final now = DateTime.now();
     final end = DateTime(now.year, now.month);
@@ -74,18 +74,18 @@ class InvoiceGenerationService {
     }
   }
 
-  Future<void> _generateForPeriod(FeePlanData plan, String periodMonth) async {
+  Future<void> _generateForPeriod(FeePlanRow plan, String periodMonth) async {
     await _generateForPeriodEntity(plan, periodMonth);
   }
 
   Future<void> _generateForPeriodEntity(
-      FeePlanData plan, String periodMonth) async {
+      FeePlanRow plan, String periodMonth) async {
     // Check if invoice already exists for this student + period (non-voided)
     final existing = await (_db.select(_db.invoices)
           ..where((i) =>
               i.studentId.equals(plan.studentId) &
               i.periodMonth.equals(periodMonth) &
-              i.status.notEquals('voided')))
+              i.status.isNotValue('voided')))
         .getSingleOrNull();
 
     if (existing != null) return; // already exists
@@ -126,13 +126,13 @@ class InvoiceGenerationService {
       case 'percent':
         return amount * (value / 100);
       case 'flat':
-        return value.clamp(0, amount);
+        return value.clamp(0.0, amount).toDouble();
       default:
         return 0;
     }
   }
 
-  String _planTitle(FeePlanData plan) {
+  String _planTitle(FeePlanRow plan) {
     switch (plan.frequency) {
       case 'monthly':
         return 'Monthly Fee';
@@ -144,33 +144,4 @@ class InvoiceGenerationService {
         return 'Fee';
     }
   }
-}
-
-/// Typed view of a fee plan row from Drift.
-class FeePlanData {
-  final String id;
-  final String studentId;
-  final String frequency;
-  final double amount;
-  final int billingDay;
-  final DateTime startDate;
-  final DateTime? endDate;
-  final String discountType;
-  final double discountValue;
-  final bool isSiblingDiscount;
-  final bool isScholarship;
-
-  FeePlanData({
-    required this.id,
-    required this.studentId,
-    required this.frequency,
-    required this.amount,
-    required this.billingDay,
-    required this.startDate,
-    this.endDate,
-    required this.discountType,
-    required this.discountValue,
-    required this.isSiblingDiscount,
-    required this.isScholarship,
-  });
 }

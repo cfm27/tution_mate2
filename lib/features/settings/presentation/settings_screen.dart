@@ -32,11 +32,14 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
       ),
       body: profileAsync.when(
-        data: (profile) => settingsAsync.when(
-          data: (settings) => _SettingsContent(profile: profile, settings: settings),
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
-        ),
+        data: (profile) => profile == null
+            ? const Center(child: Text('Profile not set up yet'))
+            : settingsAsync.when(
+                data: (settings) =>
+                    _SettingsContent(profile: profile, settings: settings),
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Center(child: Text('Error: $e')),
+              ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),

@@ -10,6 +10,9 @@ class FeeRepository {
   FeeRepository(this._db, this._engine);
 
   final AppDatabase _db;
+
+  /// Exposes the database for read-only lookups from other features.
+  AppDatabase get database => _db;
   final FeeEngine _engine;
   static const _uuid = Uuid();
 
@@ -19,7 +22,8 @@ class FeeRepository {
   Stream<List<Invoice>> watchInvoicesForMonth(String periodMonth) {
     return (_db.select(_db.invoices)
           ..where((i) =>
-              i.periodMonth.equals(periodMonth) & i.status.notEquals('voided')))
+              i.periodMonth.equals(periodMonth) & i.status.isNotValue('voided')))
+        .watch()
         .map((rows) => rows.map(_invoiceFromRow).toList());
   }
 
@@ -27,6 +31,7 @@ class FeeRepository {
   Stream<List<Invoice>> watchStudentInvoices(String studentId) {
     return (_db.select(_db.invoices)
           ..where((i) => i.studentId.equals(studentId)))
+        .watch()
         .map((rows) => rows.map(_invoiceFromRow).toList());
   }
 
@@ -36,6 +41,16 @@ class FeeRepository {
           ..where((i) => i.id.equals(id)))
         .getSingleOrNull();
     return row != null ? _invoiceFromRow(row) : null;
+  }
+
+  /// Get all non-voided invoices for a given month (YYYY-MM).
+  Future<List<Invoice>> getInvoicesForPeriod(String periodMonth) async {
+    final rows = await (_db.select(_db.invoices)
+          ..where((i) =>
+              i.periodMonth.equals(periodMonth) &
+              i.status.isNotValue('voided')))
+        .get();
+    return rows.map(_invoiceFromRow).toList();
   }
 
   /// Get invoices for a student with a specific status.
@@ -104,6 +119,7 @@ class FeeRepository {
   Stream<List<Payment>> watchStudentPayments(String studentId) {
     return (_db.select(_db.payments)
           ..where((p) => p.studentId.equals(studentId)))
+        .watch()
         .map((rows) => rows.map(_paymentFromRow).toList());
   }
 
@@ -114,7 +130,7 @@ class FeeRepository {
               p.invoiceId.equals(invoiceId) &
               p.status.equals('normal')))
         .get();
-    return payments.fold(0.0, (sum, p) => sum + p.amount);
+    return payments.fold<double>(0.0, (sum, p) => sum + p.amount);
   }
 
   /// Get all payments for a student (non-reversed).
@@ -224,6 +240,7 @@ class FeeRepository {
   Stream<List<AdvancePayment>> watchAdvancePayments(String studentId) {
     return (_db.select(_db.advancePayments)
           ..where((a) => a.studentId.equals(studentId)))
+        .watch()
         .map((rows) => rows.map(_advanceFromRow).toList());
   }
 
@@ -232,7 +249,7 @@ class FeeRepository {
     final rows = await (_db.select(_db.advancePayments)
           ..where((a) => a.studentId.equals(studentId)))
         .get();
-    return rows.fold(0.0, (sum, a) => sum + a.amount);
+    return rows.fold<double>(0.0, (sum, a) => sum + a.amount);
   }
 
   /// Add an advance payment (overpayment credit).
@@ -261,7 +278,7 @@ class FeeRepository {
     final balance = invoice.balance(totalPaid);
     if (balance <= 0) return 0;
 
-    final applyAmount = credit.clamp(0, balance);
+    final double applyAmount = credit.clamp(0.0, balance).toDouble();
     await recordPayment(
       studentId: studentId,
       invoiceId: invoiceId,
@@ -291,6 +308,7 @@ class FeeRepository {
   Stream<LateFeeConfig?> watchLateFeeConfig() {
     return (_db.select(_db.lateFeeConfigs)
           ..limit(1))
+        .watch()
         .map((rows) => rows.isEmpty ? null : _lateFeeFromRow(rows.first));
   }
 
@@ -349,7 +367,7 @@ class FeeRepository {
     return '$prefix${seq.toString().padLeft(4, '0')}';
   }
 
-  Invoice _invoiceFromRow(Invoice row) => Invoice(
+  Invoice _invoiceFromRow(InvoiceRow row) => Invoice(
         id: row.id,
         studentId: row.studentId,
         periodMonth: row.periodMonth,
@@ -368,7 +386,7 @@ class FeeRepository {
         voidedBy: row.voidedBy,
       );
 
-  Payment _paymentFromRow(Payment row) => Payment(
+  Payment _paymentFromRow(PaymentRow row) => Payment(
         id: row.id,
         invoiceId: row.invoiceId,
         studentId: row.studentId,
@@ -386,7 +404,7 @@ class FeeRepository {
         updatedAt: row.updatedAt,
       );
 
-  AdvancePayment _advanceFromRow(AdvancePayment row) => AdvancePayment(
+  AdvancePayment _advanceFromRow(AdvancePaymentRow row) => AdvancePayment(
         id: row.id,
         studentId: row.studentId,
         amount: row.amount,
@@ -394,7 +412,7 @@ class FeeRepository {
         updatedAt: row.updatedAt,
       );
 
-  LateFeeConfig _lateFeeFromRow(LateFeeConfig row) => LateFeeConfig(
+  LateFeeConfig _lateFeeFromRow(LateFeeConfigRow row) => LateFeeConfig(
         enabled: row.enabled,
         graceDays: row.graceDays,
         lateFeeType: row.lateFeeType,

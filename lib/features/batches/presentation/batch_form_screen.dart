@@ -38,13 +38,15 @@ class _BatchFormScreenState extends ConsumerState<BatchFormScreen> {
     final notifier = ref.read(batchFormProvider.notifier);
     if (widget.batchId != null) {
       // Load existing batch
-      ref.watch(batchRepositoryProvider).getBatch(widget.batchId!).then((b) {
+      ref.read(batchRepositoryProvider).getBatch(widget.batchId!).then((b) {
         if (b != null && mounted) {
           notifier.load(b);
           _nameCtrl.text = b.name;
           _subjectCtrl.text = b.subject ?? '';
           _classLevelCtrl.text = b.classLevel ?? '';
-          _scheduleDays.assignAll(b.scheduleDays);
+          _scheduleDays
+            ..clear()
+            ..addAll(b.scheduleDays);
           _startTimeCtrl.text = b.startTime ?? '';
           _endTimeCtrl.text = b.endTime ?? '';
           _feeCtrl.text = b.defaultMonthlyFee.toStringAsFixed(0);

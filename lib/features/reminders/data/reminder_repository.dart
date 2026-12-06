@@ -58,6 +58,7 @@ class ReminderRepository {
     return (_db.select(_db.remindersLog)
           ..where((r) => r.studentId.equals(studentId))
           ..orderBy([(r) => OrderingTerm.desc(r.sentAt)]))
+        .watch()
         .map((rows) => rows.map(_logFromRow).toList());
   }
 
@@ -80,6 +81,7 @@ class ReminderRepository {
             (t) => OrderingTerm.asc(t.language),
             (t) => OrderingTerm.asc(t.tone),
           ]))
+        .watch()
         .map((rows) => rows.map(_templateFromRow).toList());
   }
 
@@ -156,17 +158,17 @@ class ReminderRepository {
     }
   }
 
-  ReminderLog _logFromRow(ReminderLog row) => ReminderLog(
+  ReminderLog _logFromRow(ReminderLogRow row) => ReminderLog(
         id: row.id,
         studentId: row.studentId,
         invoiceId: row.invoiceId,
         channel: ReminderChannel.values.byName(row.channel),
-        message: row.message,
+        message: row.message ?? '',
         sentAt: row.sentAt,
         createdAt: row.createdAt,
       );
 
-  ReminderTemplate _templateFromRow(ReminderTemplate row) => ReminderTemplate(
+  ReminderTemplate _templateFromRow(ReminderTemplateRow row) => ReminderTemplate(
         id: row.id,
         name: row.name,
         language: row.language,

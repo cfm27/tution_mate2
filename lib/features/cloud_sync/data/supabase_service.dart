@@ -64,8 +64,8 @@ class SupabaseService {
     required String contact,
     required String code,
   }) async {
-    return await _client.auth.verifyOtp(
-      type: type == 'email' ? OtpType.email : OtpType.phone,
+    return await _client.auth.verifyOTP(
+      type: type == 'email' ? OtpType.email : OtpType.sms,
       email: type == 'email' ? contact : null,
       phone: type == 'phone' ? contact : null,
       token: code,

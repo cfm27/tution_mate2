@@ -120,19 +120,19 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     switch (_selectedType) {
       case ReportType.monthlyCollection:
         final data = await repo.getMonthlyCollectionReport(_dateRange);
-        pdf = _monthlyCollectionPDF(data);
+        pdf = await _monthlyCollectionPDF(data);
         break;
       case ReportType.outstandingDues:
         final data = await repo.getOutstandingDuesAging();
-        pdf = _agingPDF(data);
+        pdf = await _agingPDF(data);
         break;
       case ReportType.batchWiseIncome:
         final data = await repo.getBatchIncomeReport(_dateRange);
-        pdf = _batchIncomePDF(data);
+        pdf = await _batchIncomePDF(data);
         break;
       case ReportType.paymentMethodBreakdown:
         final data = await repo.getPaymentMethodBreakdown(_dateRange);
-        pdf = _paymentMethodPDF(data);
+        pdf = await _paymentMethodPDF(data);
         break;
       case ReportType.studentStatements:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -141,12 +141,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         return;
       case ReportType.annualSummary:
         final data = await repo.getAnnualSummary(_dateRange.end.year);
-        pdf = _annualPDF(data);
+        pdf = await _annualPDF(data);
         break;
       case ReportType.expensesProfit:
         final profit = await repo.getProfitSummary(_dateRange);
         final expenses = await repo.getExpenseBreakdown(_dateRange);
-        pdf = _profitPDF(profit, expenses);
+        pdf = await _profitPDF(profit, expenses);
         break;
     }
 
@@ -714,7 +714,7 @@ class _MonthlyCollectionReport extends ConsumerWidget {
           itemCount: data.length,
           itemBuilder: (context, i) {
             final d = data[i];
-            final rate = d.expected > 0 ? d.amount / d.expected : 0;
+            final double rate = d.expected > 0 ? d.amount / d.expected : 0.0;
             return Card(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: ListTile(

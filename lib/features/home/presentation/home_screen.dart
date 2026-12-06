@@ -113,7 +113,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: overdueAsync.when(
                 data: (students) => _OverdueList(students: students),
-                loading: () => const _OverdueListSkeleton(),
+                loading: () => _OverdueListSkeleton(),
                 error: (e, _) => _ErrorCard(error: e.toString()),
               ),
             ),
@@ -132,7 +132,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: todayClassesAsync.when(
                 data: (classes) => _TodayClassesList(classes: classes),
-                loading: () => const _TodayClassesSkeleton(),
+                loading: () => _TodayClassesSkeleton(),
                 error: (e, _) => _ErrorCard(error: e.toString()),
               ),
             ),
@@ -150,7 +150,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: recentPaymentsAsync.when(
                 data: (payments) => _RecentPaymentsList(payments: payments),
-                loading: () => const _RecentPaymentsSkeleton(),
+                loading: () => _RecentPaymentsSkeleton(),
                 error: (e, _) => _ErrorCard(error: e.toString()),
               ),
             ),
@@ -168,7 +168,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             SliverToBoxAdapter(
               child: monthlyIncomeAsync.when(
                 data: (income) => _IncomeChart(income: income),
-                loading: () => const _IncomeChartSkeleton(),
+                loading: () => _IncomeChartSkeleton(),
                 error: (e, _) => _ErrorCard(error: e.toString()),
               ),
             ),

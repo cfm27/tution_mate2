@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -642,7 +644,6 @@ class AppTextField extends StatelessWidget {
         ),
         errorStyle: const TextStyle(fontSize: 12),
       ),
-      controller: controller,
       keyboardType: keyboardType,
       obscureText: obscureText,
       validator: validator,
@@ -715,7 +716,7 @@ class AppDropdown<T> extends StatelessWidget {
           vertical: AppSpacing.md,
         ),
       ),
-      disabledHint: enabled ? null : Text(items.firstWhere((e) => e.value == value).label),
+      disabledHint: (enabled || value == null) ? null : Text(value.toString()),
     );
   }
 }
@@ -778,7 +779,7 @@ class AppDateField extends StatelessWidget {
           children: [
             Text(
               value != null
-                  ? '${value.day.toString().padLeft(2, '0')} ${_monthName(value.month)} ${value.year}'
+                  ? '${value!.day.toString().padLeft(2, '0')} ${_monthName(value!.month)} ${value!.year}'
                   : 'Select date',
               style: TextStyle(
                 color: value != null ? AppColors.text : AppColors.mutedText,
@@ -997,6 +998,7 @@ class AppListTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final bool selected;
+  final EdgeInsetsGeometry contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -1006,7 +1008,7 @@ class AppListTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadii.button),
       child: Container(
         color: selected ? AppColors.primary.withOpacity(0.1) : null,
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        padding: contentPadding,
         child: Row(
           children: [
             if (leading != null) ...[

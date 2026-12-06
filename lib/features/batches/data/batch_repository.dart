@@ -1,4 +1,4 @@
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide Batch;
 import 'package:uuid/uuid.dart';
 
 import '../../../core/database/app_database.dart';
@@ -22,7 +22,7 @@ class BatchRepository {
 
     query..orderBy([(b) => OrderingTerm.asc(b.name)]);
 
-    return query.map((rows) => rows.map(_fromRow).toList());
+    return query.watch().map((rows) => rows.map(_fromRow).toList());
   }
 
   /// Get a single batch by id.
@@ -76,45 +76,27 @@ class BatchRepository {
 
   /// Soft-delete a batch (archive).
   Future<void> archiveBatch(String id) async {
-    await _db.update(_db.batches).replace(
-          BatchesCompanion(
-            id: Value(id),
-            name: Value(''), // placeholder, not used
-            subject: const Value(null),
-            classLevel: const Value(null),
-            scheduleDays: const Value(''),
-            startTime: const Value(null),
-            endTime: const Value(null),
-            defaultMonthlyFee: const Value(0),
-            isActive: const Value(false),
-            createdAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
-            isDeleted: Value(true),
-          ),
-        );
+    await (_db.update(_db.batches)..where((b) => b.id.equals(id))).write(
+      BatchesCompanion(
+        isActive: const Value(false),
+        isDeleted: const Value(true),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
   /// Restore an archived batch.
   Future<void> restoreBatch(String id) async {
-    await _db.update(_db.batches).replace(
-          BatchesCompanion(
-            id: Value(id),
-            name: Value(''),
-            subject: const Value(null),
-            classLevel: const Value(null),
-            scheduleDays: const Value(''),
-            startTime: const Value(null),
-            endTime: const Value(null),
-            defaultMonthlyFee: const Value(0),
-            isActive: const Value(true),
-            createdAt: const Value(null),
-            updatedAt: Value(DateTime.now()),
-            isDeleted: Value(false),
-          ),
-        );
+    await (_db.update(_db.batches)..where((b) => b.id.equals(id))).write(
+      BatchesCompanion(
+        isActive: const Value(true),
+        isDeleted: const Value(false),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
   }
 
-  Batch _fromRow(Batch row) => Batch(
+  Batch _fromRow(BatchRow row) => Batch(
         id: row.id,
         name: row.name,
         subject: row.subject,

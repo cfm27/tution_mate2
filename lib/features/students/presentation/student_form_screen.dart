@@ -524,7 +524,7 @@ class _DatePickerField extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(initialDate != null
-                ? '${initialDate.day.toString().padLeft(2, '0')} ${_monthName(initialDate.month)} ${initialDate.year}'
+                ? '${initialDate!.day.toString().padLeft(2, '0')} ${_monthName(initialDate!.month)} ${initialDate!.year}'
                 : 'Select date'),
             const Icon(Icons.arrow_drop_down),
           ],

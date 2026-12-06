@@ -92,7 +92,7 @@ const availableLateFeeTypes = [
 ];
 
 /// Available billing days (1-28).
-const availableBillingDays = List.generate(28, (i) => i + 1);
+final availableBillingDays = List.generate(28, (i) => i + 1);
 
 /// Available days of week for backup.
 const availableBackupDays = [
@@ -106,7 +106,7 @@ const availableBackupDays = [
 ];
 
 /// Available hours (0-23).
-const availableHours = List.generate(24, (i) => i);
+final availableHours = List.generate(24, (i) => i);
 
 /// Available minutes (0, 15, 30, 45).
 const availableMinutes = [0, 15, 30, 45];

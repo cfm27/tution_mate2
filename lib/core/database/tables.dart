@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 // ─── Teacher Profile ───────────────────────────────────────────────
+@DataClassName('TeacherProfileRow')
 class TeacherProfiles extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
@@ -18,6 +19,7 @@ class TeacherProfiles extends Table {
 }
 
 // ─── Batches ───────────────────────────────────────────────────────
+@DataClassName('BatchRow')
 class Batches extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
@@ -40,6 +42,7 @@ class Batches extends Table {
 }
 
 // ─── Students ──────────────────────────────────────────────────────
+@DataClassName('StudentRow')
 class Students extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
@@ -72,6 +75,7 @@ class StudentBatches extends Table {
 }
 
 // ─── Fee Plans ─────────────────────────────────────────────────────
+@DataClassName('FeePlanRow')
 class FeePlans extends Table {
   TextColumn get id => text()();
   TextColumn get studentId => text().references(Students, #id)();
@@ -92,6 +96,7 @@ class FeePlans extends Table {
 }
 
 // ─── Invoices ──────────────────────────────────────────────────────
+@DataClassName('InvoiceRow')
 class Invoices extends Table {
   TextColumn get id => text()();
   TextColumn get studentId => text().references(Students, #id)();
@@ -115,6 +120,7 @@ class Invoices extends Table {
 }
 
 // ─── Payments ──────────────────────────────────────────────────────
+@DataClassName('PaymentRow')
 class Payments extends Table {
   TextColumn get id => text()();
   TextColumn get invoiceId => text().nullable().references(Invoices, #id)();
@@ -166,6 +172,7 @@ class Expenses extends Table {
 }
 
 // ─── Reminders Log ─────────────────────────────────────────────────
+@DataClassName('ReminderLogRow')
 class RemindersLog extends Table {
   TextColumn get id => text()();
   TextColumn get studentId => text().references(Students, #id)();
@@ -180,6 +187,7 @@ class RemindersLog extends Table {
 }
 
 // ─── Advance Payments (credits) ────────────────────────────────────
+@DataClassName('AdvancePaymentRow')
 class AdvancePayments extends Table {
   TextColumn get id => text()();
   TextColumn get studentId => text().references(Students, #id)();
@@ -192,6 +200,7 @@ class AdvancePayments extends Table {
 }
 
 // ─── Late Fee Config ───────────────────────────────────────────────
+@DataClassName('LateFeeConfigRow')
 class LateFeeConfigs extends Table {
   TextColumn get id => text()();
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
@@ -207,6 +216,7 @@ class LateFeeConfigs extends Table {
 }
 
 // ─── Reminder Templates ────────────────────────────────────────────
+@DataClassName('ReminderTemplateRow')
 class ReminderTemplates extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();

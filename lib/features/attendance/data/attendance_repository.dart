@@ -25,7 +25,7 @@ class AttendanceRepository {
   }
 
   /// Watch non-deleted students enrolled in a batch.
-  Stream<List<Student>> watchStudentsInBatch(String batchId) {
+  Stream<List<StudentRow>> watchStudentsInBatch(String batchId) {
     final query = _db.select(_db.students).join([
       innerJoin(
         _db.studentBatches,

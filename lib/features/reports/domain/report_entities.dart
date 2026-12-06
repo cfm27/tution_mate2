@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:equatable/equatable.dart';
 
 /// Aggregated data for the home dashboard hero card.
@@ -58,6 +60,16 @@ class OverdueStudent extends Equatable {
         studentId, studentName, guardianName, guardianPhone,
         batchName, amountDue, overdueDays, dueDate, lastRemindedAt,
       ];
+
+  /// "Last reminded 3 days ago" or "Never reminded".
+  String get lastRemindedLabel {
+    final reminded = lastRemindedAt;
+    if (reminded == null) return 'Never reminded';
+    final days = DateTime.now().difference(reminded).inDays;
+    if (days == 0) return 'Reminded today';
+    if (days == 1) return 'Reminded yesterday';
+    return 'Last reminded $days days ago';
+  }
 
   String get urgencyLabel {
     if (overdueDays > 60) return 'Critical';

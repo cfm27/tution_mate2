@@ -389,7 +389,7 @@ class _StudentListItem extends StatelessWidget {
   });
 
   final Student student;
-  final boolean isSelected;
+  final bool isSelected;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
   final VoidCallback onCall;
