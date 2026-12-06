@@ -1,0 +1,28 @@
+┌  Initializing CodeGraph
+│
+◆  Initialized in /storage/emulated/0/Tuition Mate
+[0.9s] Phase: scanning
+[1.3s]   1 files found
+[2.4s] Phase: parsing
+[worker] Parse worker pool: up to 7 worker(s)
+[worker] Store writer thread active
+[5.5s]   2/42 (4%) — lib/app.dart
+[6.5s]   4/42 (9%) — lib/core/database/tables.dart
+[6.6s]   6/42 (14%) — lib/core/router/app_router.dart
+[7.1s]   8/42 (19%) — lib/core/theme/app_theme.dart
+[7.3s]   11/42 (26%) — lib/features/batches/data/batch_repository.dart
+[8.4s]   14/42 (33%) — lib/features/batches/presentation/batch_form_screen.dart
+[9.5s]   16/42 (38%) — lib/features/batches/presentation/batch_providers.dart
+[9.9s]   19/42 (45%) — lib/features/fees/domain/fee_entities.dart
+[9.9s]   21/42 (50%) — lib/features/home/presentation/home_screen.dart
+[10.0s]   24/42 (57%) — lib/features/onboarding/domain/onboarding_state.dart
+[10.3s]   27/42 (64%) — lib/features/onboarding/presentation/providers.dart
+[10.7s]   29/42 (69%) — lib/features/security/data/security_service.dart
+[11.0s]   32/42 (76%) — lib/features/security/presentation/providers.dart
+[13.2s]   35/42 (83%) — lib/features/students/presentation/student_form_screen.dart
+[13.7s]   37/42 (88%) — lib/features/students/presentation/student_providers.dart
+[13.8s]   40/42 (95%) — lib/main.dart
+[13.8s]   42/42 (100%) — test/core/utils/fee_calculator_test.dart
+[14.2s]   42/42 (100%)
+[15.2s] Phase: resolving
+[17.2s]   244/4313 (5%)
