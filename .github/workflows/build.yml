@@ -8,8 +8,20 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
-      - run: flutter create . --project-name tuition_mate
-            - name: Force newer compileSdk for plugins
+      - name: Create Flutter platform files
+        run: flutter create . --project-name tuition_mate
+      - name: Enable desugaring
+        run: |
+          F=android/app/build.gradle.kts
+          if [ -f "$F" ]; then
+            sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' "$F"
+            printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> "$F"
+          else
+            F=android/app/build.gradle
+            sed -i 's/compileOptions {/compileOptions {\n        coreLibraryDesugaringEnabled true/' "$F"
+            printf '\ndependencies {\n    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"\n}\n' >> "$F"
+          fi
+      - name: Force newer compileSdk for plugins
         run: |
           if [ -f android/build.gradle.kts ]; then
             cat >> android/build.gradle.kts <<'EOF'
@@ -37,3 +49,10 @@ jobs:
           }
           EOF
           fi
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tuition-mate-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
