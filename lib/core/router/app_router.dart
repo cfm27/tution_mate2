@@ -53,11 +53,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       if (locked) return '/lock';
 
-      if (!onboardingComplete && state.matchedLocation != '/onboarding') {
+      final inOnboardingFlow = state.matchedLocation == '/onboarding' ||
+          state.matchedLocation == '/biometric-setup';
+
+      if (!onboardingComplete && !inOnboardingFlow) {
         return '/onboarding';
       }
 
-      if (onboardingComplete && state.matchedLocation == '/onboarding') {
+      if (onboardingComplete && inOnboardingFlow) {
         return '/';
       }
 
